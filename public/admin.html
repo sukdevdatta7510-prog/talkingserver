@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>প্রাইভেট ট্র্যাকিং ও রিপ্লাই ড্যাশবোর্ড 🔐</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Hind Siliguri', sans-serif; }
+    body { min-height: 100vh; background: #f8f2f6; color: #3a2634; padding: 20px; }
+    .container { max-width: 860px; margin: 0 auto; }
+
+    .login-box {
+      max-width: 380px; margin: 100px auto; background: #fff; padding: 32px;
+      border-radius: 22px; box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08); text-align: center;
+    }
+    .login-box h2 { margin-bottom: 8px; }
+    .login-box p { font-size: 14px; color: #7a5c72; margin-bottom: 20px; }
+    .login-box input {
+      width: 100%; padding: 12px 15px; border-radius: 12px;
+      border: 1.5px solid #e6cfe0; margin-bottom: 14px; font-size: 15px; outline: none;
+    }
+    .login-box button {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: #d95b90; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+
+    .dashboard { display: none; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 10px; }
+    .btn-sm { padding: 8px 16px; border: none; border-radius: 10px; background: #e86b9e; color: #fff; cursor: pointer; font-size: 14px; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: #fff; padding: 18px; border-radius: 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04); }
+    .stat-card span { font-size: 13px; color: #87687e; }
+    .stat-card strong { display: block; font-size: 22px; margin-top: 4px; color: #3d2437; }
+
+    .tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+    .tab { padding: 9px 18px; border-radius: 999px; border: 1.5px solid #e8cde0; background: #fff; cursor: pointer; font-weight: 600; color: #6b4661; }
+    .tab.active { background: #3d2437; color: #fff; border-color: #3d2437; }
+
+    .msg-card {
+      background: #fff; padding: 20px; border-radius: 18px; margin-bottom: 14px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04); border-left: 5px solid #e86b9e;
+    }
+    .msg-card.read { border-left-color: #a9d6b5; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .tag { font-size: 12.5px; padding: 4px 10px; border-radius: 999px; background: #ffeaf3; color: #b54072; font-weight: 600; }
+    .tag.need { background: #eee8ff; color: #5f42a6; }
+    .tag.voice-tag { background: #fff0e0; color: #c46210; }
+    .tag.media-tag { background: #e3f5ff; color: #1a6da8; }
+
+    .msg-text { font-size: 16px; line-height: 1.65; white-space: pre-wrap; margin-bottom: 12px; }
+
+    /* ছবি ও ভিডিও গ্যালারি */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .media-item {
+      background: #faf5f8;
+      border: 1px solid #f0dbe8;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-item img, .media-item video {
+      width: 100%; height: 180px; object-fit: cover; display: block; background: #000;
+    }
+    .dl-link {
+      display: block; text-align: center; padding: 7px; font-size: 12.5px;
+      font-weight: 600; color: #9c3865; text-decoration: none; background: #fff3f8;
+    }
+    .dl-link:hover { background: #ffe3ef; }
+
+    .audio-player-box {
+      background: #fdf4f8; border: 1px solid #f3d4e3; padding: 10px; border-radius: 14px; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .audio-player-box audio { flex: 1; min-width: 200px; height: 38px; }
+
+    .admin-reply-item {
+      background: #f6f2ff; border-left: 4px solid #9b6bd6;
+      padding: 12px 14px; border-radius: 12px; margin-bottom: 10px;
+    }
+    .admin-reply-head { display: flex; justify-content: space-between; font-size: 12.5px; color: #6b4c94; font-weight: 600; margin-bottom: 6px; }
+    .admin-reply-item audio { width: 100%; height: 36px; margin-top: 6px; }
+
+    .msg-footer { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #8a6c82; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .actions button { border: none; padding: 7px 13px; border-radius: 9px; cursor: pointer; font-size: 13px; font-weight: 600; margin-left: 6px; }
+    .reply-btn { background: #efe4ff; color: #673ab7; }
+    .read-btn { background: #e8f7ec; color: #2b7a42; }
+    .del-btn { background: #fdeaea; color: #b83232; }
+
+    .visit-item {
+      background: #fff; padding: 13px 18px; border-radius: 14px; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 14px;
+    }
+    .empty { text-align: center; padding: 40px; color: #8c6e84; }
+
+    .modal {
+      position: fixed; inset: 0; background: rgba(50, 28, 45, 0.5);
+      display: none; justify-content: center; align-items: center; padding: 16px; z-index: 20;
+    }
+    .modal.show { display: flex; }
+    .modal-card { width: 100%; max-width: 460px; background: #fff; border-radius: 22px; padding: 24px; }
+    .modal-card h3 { margin-bottom: 10px; color: #3d2437; }
+    .quote-preview { background: #fdf3f8; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; color: #6e4e66; margin-bottom: 14px; max-height: 80px; overflow-y: auto; }
+    .modal-card textarea { width: 100%; min-height: 100px; padding: 12px; border-radius: 14px; border: 1.5px solid #e6cde0; font-size: 15px; outline: none; margin-bottom: 12px; }
+    .reply-voice-row { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .rec-mini-btn { flex: 1; padding: 10px; border: none; border-radius: 12px; background: #ffe0ec; color: #b53a6d; font-weight: 600; cursor: pointer; }
+    .rec-mini-btn.recording { background: #ff4778; color: #fff; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="login-box" id="loginBox">
+      <h2>🔐 প্রাইভেট ট্র্যাকিং</h2>
+      <p>মেসেজ, ছবি, ভিডিও ও ভিজিট লগ দেখতে পাসওয়ার্ড দাও</p>
+      <input type="password" id="passInput" placeholder="পাসওয়ার্ড লেখো..." />
+      <button onclick="login()">প্রবেশ করো</button>
+    </div>
+
+    <div class="dashboard" id="dashboard">
+      <div class="topbar">
+        <h1>💌 মনের কথার ট্র্যাকিং</h1>
+        <div>
+          <button class="btn-sm" onclick="loadDashboard()">🔄 রিফ্রেশ</button>
+          <button class="btn-sm" style="background:#6e5367;" onclick="logout()">লগআউট</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-card"><span>মোট মেসেজ</span><strong id="totalMsg">0</strong></div>
+        <div class="stat-card"><span>ছবি / ভিডিও</span><strong id="mediaCount">0</strong></div>
+        <div class="stat-card"><span>ভয়েস মেসেজ</span><strong id="voiceCount">0</strong></div>
+        <div class="stat-card"><span>মোট ভিজিট</span><strong id="totalVisits">0</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabMsg" onclick="switchTab('messages')">💌 মনের কথাগুলো</button>
+        <button class="tab" id="tabVisit" onclick="switchTab('visits')">👀 ভিজিট ট্র্যাকিং</button>
+      </div>
+
+      <div id="messagesList"></div>
+      <div id="visitsList" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="replyModal">
+    <div class="modal-card">
+      <h3>💬 উত্তর পাঠাও</h3>
+      <div class="quote-preview" id="replyQuote"></div>
+      <textarea id="replyText" placeholder="তার জন্য মিষ্টি একটা উত্তর লেখো..."></textarea>
+
+      <div class="reply-voice-row">
+        <button type="button" class="rec-mini-btn" id="replyRecBtn">🎙️ ভয়েস রিপ্লাই রেকর্ড করো</button>
+      </div>
+      <div id="replyAudioPreviewBox" style="display:none; align-items:center; gap:8px; margin-bottom:10px;">
+        <audio id="replyAudioPreview" controls style="flex:1; height:36px;"></audio>
+        <button type="button" class="del-btn" style="padding:7px 10px; border:none; border-radius:8px; cursor:pointer;" onclick="clearReplyVoice()">মুছো</button>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-sm" style="background:#9a8494;" onclick="closeReplyModal()">বাতিল</button>
+        <button class="btn-sm" id="sendReplyBtn" onclick="submitReply()">রিপ্লাই পাঠাও 💌</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminPass = sessionStorage.getItem('adminPass') || '';
+    let cachedMessages = [];
+    let currentReplyMsgId = null;
+
+    if (adminPass) loadDashboard();
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+    function formatTime(iso) {
+      return new Date(iso).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    async function login() {
+      const input = document.getElementById('passInput').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: input })
+      });
+      if (res.ok) {
+        adminPass = input;
+        sessionStorage.setItem('adminPass', adminPass);
+        loadDashboard();
+      } else alert('পাসওয়ার্ড ভুল হয়েছে!');
+    }
+
+    function logout() { sessionStorage.removeItem('adminPass'); location.reload(); }
+
+    async function loadDashboard() {
+      const res = await fetch('/api/admin/data', { headers: { 'x-admin-password': adminPass } });
+      if (!res.ok) { sessionStorage.removeItem('adminPass'); return; }
+      const data = await res.json();
+      cachedMessages = data.messages || [];
+
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+
+      const totalMediaFiles = cachedMessages.reduce((sum, m) => sum + (m.mediaFiles ? m.mediaFiles.length : 0), 0);
+      document.getElementById('totalMsg').textContent = cachedMessages.length;
+      document.getElementById('mediaCount').textContent = totalMediaFiles;
+      document.getElementById('voiceCount').textContent = cachedMessages.filter(m => m.audioFile).length;
+      document.getElementById('totalVisits').textContent = (data.visits || []).length;
+
+      renderMessages(cachedMessages);
+      renderVisits(data.visits || []);
+    }
+
+    function renderMessages(messages) {
+      const el = document.getElementById('messagesList');
+      if (!messages.length) {
+        el.innerHTML = '<div class="empty">এখনো কোনো মনের কথা আসেনি 💌</div>';
+        return;
+      }
+
+      el.innerHTML = messages.map(m => {
+        const mediaHtml = (m.mediaFiles || []).length
+          ? `<div class="media-grid">${m.mediaFiles.map(f => {
+              const url = `/api/media/${encodeURIComponent(f.filename)}`;
+              return `
+                <div class="media-item">
+                  ${f.type === 'video'
+                    ? `<video controls playsinline src="${url}"></video>`
+                    : `<a href="${url}" target="_blank"><img src="${url}" alt="photo" /></a>`}
+                  <a class="dl-link" href="${url}?download=1">⬇️ সেভ করো (${f.type === 'video' ? 'ভিডিও' : 'ছবি'})</a>
+                </div>
+              `;
+            }).join('')}</div>`
+          : '';
+
+        return `
+          <div class="msg-card ${m.read ? 'read' : ''}">
+            <div class="tags">
+              <span class="tag">${escapeHtml(m.mood)}</span>
+              <span class="tag need">চাহিদা: ${escapeHtml(m.need)}</span>
+              ${(m.mediaFiles || []).length ? `<span class="tag media-tag">📸 ${m.mediaFiles.length}টি মিডিয়া</span>` : ''}
+              ${m.audioFile ? `<span class="tag voice-tag">🎙️ ভয়েস ${m.audioDuration ? '(' + escapeHtml(m.audioDuration) + ')' : ''}</span>` : ''}
+            </div>
+            ${m.text ? `<div class="msg-text">${escapeHtml(m.text)}</div>` : ''}
+            ${mediaHtml}
+            ${m.audioFile ? `
+              <div class="audio-player-box">
+                <audio controls src="/api/media/${encodeURIComponent(m.audioFile)}"></audio>
+                <a class="dl-link" style="border-radius:10px; padding:7px 12px;" href="/api/media/${encodeURIComponent(m.audioFile)}?download=1">⬇️ ভয়েস সেভ</a>
+              </div>
+            ` : ''}
+
+            ${(m.replies || []).map(r => `
+              <div class="admin-reply-item">
+                <div class="admin-reply-head">
+                  <span>↩️ তোমার উত্তর (${formatTime(r.createdAt)})</span>
+                  <span>${r.seenByPartner ? 'সে দেখেছে ✓✓' : 'এখনো দেখেনি'}</span>
+                </div>
+                ${r.text ? `<div style="white-space:pre-wrap; font-size:14.5px;">${escapeHtml(r.text)}</div>` : ''}
+                ${r.audioFile ? `<audio controls src="/api/media/${encodeURIComponent(r.audioFile)}"></audio>` : ''}
+              </div>
+            `).join('')}
+
+            <div class="msg-footer">
+              <span>🕒 ${formatTime(m.createdAt)}</span>
+              <div class="actions">
+                <button class="reply-btn" onclick="openReplyModal('${m.id}')">💬 রিপ্লাই দাও</button>
+                <button class="read-btn" onclick="toggleRead('${m.id}')">${m.read ? 'পড়া হয়েছে ✓' : 'পড়া মার্ক করো'}</button>
+                <button class="del-btn" onclick="deleteMsg('${m.id}')">ডিলিট</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVisits(visits) {
+      const el = document.getElementById('visitsList');
+      if (!visits.length) { el.innerHTML = '<div class="empty">কোনো ভিজিট লগ নেই</div>'; return; }
+      el.innerHTML = visits.map(v => `
+        <div class="visit-item"><span>🕒 ${formatTime(v.time)}</span><strong>${escapeHtml(v.device)}</strong></div>
+      `).join('');
+    }
+
+    let rRecorder = null, rChunks = [], rBlob = null, rIsRecording = false, rUrl = null;
+    const replyRecBtn = document.getElementById('replyRecBtn');
+
+    function openReplyModal(msgId) {
+      currentReplyMsgId = msgId;
+      const msg = cachedMessages.find(m => m.id === msgId);
+      document.getElementById('replyQuote').textContent = msg ? `${msg.mood} — ${msg.text || '(মিডিয়া/ভয়েস)'}` : '';
+      document.getElementById('replyText').value = '';
+      clearReplyVoice();
+      document.getElementById('replyModal').classList.add('show');
+    }
+
+    function closeReplyModal() {
+      if (rIsRecording && rRecorder) rRecorder.stop();
+      rIsRecording = false;
+      clearReplyVoice();
+      document.getElementById('replyModal').classList.remove('show');
+    }
+
+    function clearReplyVoice() {
+      rBlob = null;
+      if (rUrl) { URL.revokeObjectURL(rUrl); rUrl = null; }
+      document.getElementById('replyAudioPreview').src = '';
+      document.getElementById('replyAudioPreviewBox').style.display = 'none';
+      replyRecBtn.classList.remove('recording');
+      replyRecBtn.textContent = '🎙️ ভয়েস রিপ্লাই রেকর্ড করো';
+    }
+
+    replyRecBtn.addEventListener('click', async () => {
+      if (!rIsRecording) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const preferred = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+          const mime = preferred.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+          rRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          rChunks = []; clearReplyVoice();
+          rRecorder.ondataavailable = e => { if (e.data.size > 0) rChunks.push(e.data); };
+          rRecorder.onstop = () => {
+            rBlob = new Blob(rChunks, { type: rRecorder.mimeType || mime || 'audio/webm' });
+            rUrl = URL.createObjectURL(rBlob);
+            document.getElementById('replyAudioPreview').src = rUrl;
+            document.getElementById('replyAudioPreviewBox').style.display = 'flex';
+            replyRecBtn.textContent = '🔄 নতুন ভয়েস রেকর্ড করো';
+            stream.getTracks().forEach(t => t.stop());
+          };
+          rRecorder.start(); rIsRecording = true;
+          replyRecBtn.classList.add('recording');
+          replyRecBtn.textContent = '⏹️ রেকর্ডিং থামাও';
+        } catch { alert('মাইক্রোফোনের অনুমতি দিতে হবে।'); }
+      } else {
+        rIsRecording = false;
+        replyRecBtn.classList.remove('recording');
+        if (rRecorder && rRecorder.state !== 'inactive') rRecorder.stop();
+      }
+    });
+
+    async function submitReply() {
+      const text = document.getElementById('replyText').value.trim();
+      if (!text && !rBlob) { alert('রিপ্লাই লিখো অথবা ভয়েস রেকর্ড করো।'); return; }
+      const btn = document.getElementById('sendReplyBtn');
+      btn.disabled = true; btn.textContent = 'পাঠানো হচ্ছে...';
+      try {
+        const formData = new FormData();
+        formData.append('text', text);
+        if (rBlob) {
+          const ext = rBlob.type.includes('mp4') ? 'm4a' : 'webm';
+          formData.append('voice', rBlob, `reply.${ext}`);
+        }
+        const res = await fetch(`/api/admin/messages/${currentReplyMsgId}/reply`, {
+          method: 'POST', headers: { 'x-admin-password': adminPass }, body: formData
+        });
+        if (res.ok) { closeReplyModal(); loadDashboard(); }
+        else alert('রিপ্লাই পাঠাতে সমস্যা হয়েছে।');
+      } finally { btn.disabled = false; btn.textContent = 'রিপ্লাই পাঠাও 💌'; }
+    }
+
+    async function toggleRead(id) {
+      await fetch(`/api/admin/messages/${id}/read`, { method: 'PATCH', headers: { 'x-admin-password': adminPass } });
+      loadDashboard();
+    }
+    async function deleteMsg(id) {
+      if (!confirm('মেসেজ, ছবি ও ভিডিওগুলো কি সত্যিই ডিলিট করবে?')) return;
+      await fetch(`/api/admin/messages/${id}`, { method: 'DELETE', headers: { 'x-admin-password': adminPass } });
+      loadDashboard();
+    }
+    function switchTab(tab) {
+      document.getElementById('tabMsg').classList.toggle('active', tab === 'messages');
+      document.getElementById('tabVisit').classList.toggle('active', tab === 'visits');
+      document.getElementById('messagesList').style.display = tab === 'messages' ? 'block' : 'none';
+      document.getElementById('visitsList').style.display = tab === 'visits' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>
