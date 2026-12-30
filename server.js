@@ -74,7 +74,7 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-// ছবি, ভিডিও ও ভয়েস সেভ করার কনফিগারেশন (প্রতি ফাইল সর্বোচ্চ ৫০ MB)
+// ছবি, ভিডিও ও ভয়েস সেভ করার কনফিগারেশন (প্রতি ফাইল সর্বোচ্চ 100 MB)
 function getSafeExt(file) {
   const origExt = path.extname(file.originalname || '').toLowerCase();
   if (origExt && origExt.length <= 6 && /^\.[a-z0-9]+$/.test(origExt)) return origExt;
