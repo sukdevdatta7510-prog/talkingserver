@@ -103,7 +103,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 50 * 1024 * 1024 }, // ৫০ MB প্রতি ফাইল
+  limits: { fileSize: 100 * 1024 * 1024 }, // 100 MB প্রতি ফাইল
   fileFilter: (req, file, cb) => {
     if (
       file.mimetype.startsWith('audio/') ||
@@ -330,7 +330,7 @@ app.delete('/api/admin/messages/:id', requireAdmin, (req, res) => {
 // ফাইল সাইজ বা ফরম্যাট এরর হ্যান্ডলার
 app.use((err, req, res, next) => {
   if (err instanceof multer.MulterError && err.code === 'LIMIT_FILE_SIZE') {
-    return res.status(400).json({ error: 'একটি ফাইল ৫০ MB-এর বেশি হওয়া যাবে না।' });
+    return res.status(400).json({ error: 'একটি ফাইল 100 MB-এর বেশি হওয়া যাবে না।' });
   }
   if (err) {
     return res.status(400).json({ error: err.message || 'ফাইল আপলোডে সমস্যা হয়েছে।' });
